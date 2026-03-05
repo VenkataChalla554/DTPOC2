@@ -1,0 +1,11 @@
+# Optional: use when cert-manager is in hawk-ingress and you need a ClusterIssuer
+# for the OpenTelemetry Operator webhook. cert-manager will use this to issue
+# the Certificate created by the operator (in its own namespace).
+# Apply: kubectl apply -f cluster-issuer-selfsigned.yaml
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: selfsigned-issuer
+spec:
+  selfSigned: {}

@@ -1,0 +1,27 @@
+# OpenTelemetry Operator Helm values
+# Operator and Dynatrace collector install in namespace: hawk-monitor.
+# Webhook TLS: cert-manager + ClusterIssuer (cluster-scoped; cert-manager can be in any namespace).
+
+manager:
+  image:
+    repository: ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator
+    tag: ""  # uses chart default
+  collectorImage:
+    repository: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-k8s
+    tag: "0.145.0"
+
+# cert-manager creates webhook Certificate in operator namespace (hawk-monitor).
+# ClusterIssuer is cluster-scoped; set name to the ClusterIssuer you see in hawk-monitor.
+admissionWebhooks:
+  create: true
+  certManager:
+    enabled: true
+    issuerRef:
+      kind: ClusterIssuer
+      name: platform-selfsigned   # change to your ClusterIssuer name if different
+  autoGenerateCert:
+    enabled: false
+
+# CRDs are not created by Helm; install them separately first (see README and install-crds.sh).
+crds:
+  create: false

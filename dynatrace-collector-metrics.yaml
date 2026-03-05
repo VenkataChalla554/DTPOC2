@@ -1,0 +1,51 @@
+# OpenTelemetryCollector for Dynatrace - metrics (and optional traces/logs).
+# Requires: OpenTelemetry Operator installed, secret dynatrace-otelcol-dt-api-credentials in same namespace.
+# Apply: kubectl apply -f dynatrace-collector-metrics.yaml
+---
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: dynatrace-otel
+  namespace: hawk-monitor
+spec:
+  envFrom:
+    - secretRef:
+        name: dynatrace-otelcol-dt-api-credentials
+  env:
+    - name: MY_POD_IP
+      valueFrom:
+        fieldRef:
+          fieldPath: status.podIP
+  mode: deployment
+  image: "ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector:0.44.0"
+  resources:
+    limits:
+      memory: 512Mi
+  config:
+    receivers:
+      otlp:
+        protocols:
+          grpc:
+            endpoint: ${env:MY_POD_IP}:4317
+          http:
+            endpoint: ${env:MY_POD_IP}:4318
+    exporters:
+      otlp_http:
+        endpoint: "${env:DT_ENDPOINT}"
+        headers:
+          Authorization: "Api-Token ${env:DT_API_TOKEN}"
+    service:
+      pipelines:
+        metrics:
+          receivers: [otlp]
+          processors: []
+          exporters: [otlp_http]
+        # Optional: uncomment to send traces and logs to Dynatrace as well
+        # traces:
+        #   receivers: [otlp]
+        #   processors: []
+        #   exporters: [otlp_http]
+        # logs:
+        #   receivers: [otlp]
+        #   processors: []
+        #   exporters: [otlp_http]
